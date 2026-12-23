@@ -3,11 +3,11 @@
 The first answers came from single runs, with a clock that can jump and without a baseline. This folder holds two full sets of new measurements and the code that made them.
 
 ```bash
-make -C remeasure test     # run the tests on the recorded data
+make -C remeasure test     # check the recorded data, the graphs and the code
 make -C remeasure graphs   # draw graphs/*.png and results.md again from data/
 ```
 
-Both work on Linux. `test` needs Python 3 and gcc. `graphs` also needs the Python `venv` module, and it installs matplotlib in `remeasure/.venv`.
+Both work on Linux. They need Python 3 with its `venv` module, and they install matplotlib in `remeasure/.venv`. `test` also needs gcc.
 
 ## What the new data says
 

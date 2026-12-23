@@ -1,7 +1,7 @@
 .PHONY: test graphs measure
 
-test:
-	python3 -m unittest discover -s tests
+test: .venv
+	.venv/bin/python -m unittest discover -s tests
 
 graphs: .venv
 	.venv/bin/python graphs.py
