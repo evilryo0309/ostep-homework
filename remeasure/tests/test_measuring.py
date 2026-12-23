@@ -64,12 +64,13 @@ class Experiments(MeasuringTest):
         experiments = {experiment.name: experiment for experiment in measure.experiments(self.programs)}
         self.assertEqual(experiments.keys(), {table[1] for table in tables.TABLES})
         for title, name, keys, value, _ in tables.TABLES:
-            with self.subTest(title):
-                config = experiments[name].configs[0]
-                for result in experiments[name].run(config):
-                    row = {**config, **result}
-                    self.assertLessEqual(set(keys), row.keys())
-                    self.assertGreater(float(row[value]), 0)
+            configs = experiments[name].configs
+            for config in (configs[0], configs[-1]):
+                with self.subTest(title, **config):
+                    for result in experiments[name].run(config):
+                        row = {**config, **result}
+                        self.assertLessEqual(set(keys), row.keys())
+                        self.assertGreater(float(row[value]), 0)
 
     def test_a_count_with_lost_updates_is_not_recorded(self):
         report = "Final Exact Value: {} (Expected: 4000000)\nElapsed Time: 12.5 ms\n"
