@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include <sys/time.h>
+#include <time.h>
 
 #define BUFFER_SIZE 4096
 
@@ -13,8 +13,8 @@ int main(int argc, char *argv[])
         exit(EXIT_FAILURE);
     }
 
-    struct timeval start, end;
-    gettimeofday(&start, NULL);
+    struct timespec start, end;
+    clock_gettime(CLOCK_MONOTONIC, &start);
 
     FILE *fp = fopen(argv[1], "rb");
     if (fp == NULL)
@@ -40,10 +40,10 @@ int main(int argc, char *argv[])
     }
 
     fclose(fp);
-    gettimeofday(&end, NULL);
+    clock_gettime(CLOCK_MONOTONIC, &end);
 
     double elapsed_ms = (end.tv_sec - start.tv_sec) * 1000.0 +
-                        (end.tv_usec - start.tv_usec) / 1000.0;
+                        (end.tv_nsec - start.tv_nsec) / 1e6;
 
     printf("[Fletcher] Size: %zu bytes, Checksum: (0x%02x, 0x%02x), Time: %.3f ms\n",
            total_bytes, a, b, elapsed_ms);

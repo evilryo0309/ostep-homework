@@ -93,6 +93,23 @@ implement various checksums.
     * **Performance Focus**: Choose **XOR**. It relies on single-cycle bitwise logic instructions with minimal CPU overhead, making it significantly faster.
     * **Checking Ability Focus**: Choose **Fletcher**. While division/modulo operations ($\pmod{255}$) introduce substantial computational overhead, the weighted accumulator provides position sensitivity and spans a 16-bit state space, offering vastly superior detection against permutations and multibit corruption.
 
+    **Correction (December 2026): the times above include reading the file, and Fletcher does not divide**
+
+    What was wrong: I had no baseline, so I counted the time to read the file as checksum time. About a third of the XOR time is reading.
+
+    ![Time to read a 100 MiB file, and to read it and compute each checksum](../../remeasure/graphs/checksum.png)
+
+    | 100 MiB file, median | run 1 | run 2 |
+    | --- | --- | --- |
+    | read only, [bench-read.c](./bench-read.c) | 17 ms | 13 ms |
+    | XOR | 49 ms | 39 ms |
+    | Fletcher | 331 ms | 258 ms |
+    | CRC-16 | 310 ms | 248 ms |
+
+    Without the reading, Fletcher takes 9 to 10 times as long as XOR, not 6 to 8 times. The choice between them stays the same. The compiled Fletcher loop has no division, because `gcc -O2` turns `% 255` into a multiplication and a shift.
+
+    Data: [run 1](../../remeasure/data/run-1/checksum.csv), [run 2](../../remeasure/data/run-2/checksum.csv). [How it was measured](../../remeasure/README.md#how-it-was-measured), [every median](../../remeasure/results.md).
+
 4. Read about the 16-bit CRC and then implement it. Test it on a number of different inputs to ensure that it works. How is its performance as compared to the simple XOR and Fletcher? How about its checking ability?
 
     ```bash
@@ -129,6 +146,8 @@ implement various checksums.
    * XOR is the fastest by a wide margin (around $7\times$ to $8\times$ faster) due to single-cycle register bitwise operations.
 
    * Table-driven CRC-16 operates in the same performance tier as Fletcher ($31\text{ ms}$ vs. $32\text{ ms}$ at 10MB). The array lookup/cache access overhead in CRC-16 closely mirrors the integer division/modulo cost ($\pmod{255}$) in Fletcher.
+
+   * **Correction (December 2026)**: CRC-16 and Fletcher are still close, with CRC-16 4% to 6% faster on 100 MiB. What was wrong is the reason. There is no division in the compiled Fletcher loop to compare with, and the XOR time was partly the time to read the file. See the table in question 3.
 
    * **Checking Ability**:
    * **CRC-16 is superior to both XOR and Fletcher**. Rooted in Galois field polynomial arithmetic, CRC-16 guarantees the detection of all single-bit, double-bit, and odd numbers of bit errors, as well as burst errors up to 16 bits in length. Neither XOR nor Fletcher provides comparable mathematical error bounds.

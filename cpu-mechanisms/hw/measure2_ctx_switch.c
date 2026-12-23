@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include <sys/time.h>
+#include <time.h>
 #include <sys/wait.h>
 #include <sched.h>
 
@@ -56,13 +56,13 @@ int main()
     else
     {
         // === Parent Process ===
-        struct timeval start, end;
+        struct timespec start, end;
 
         // Close unused pipe ends
         close(pipe1[0]); // Parent does not read from pipe1
         close(pipe2[1]); // Parent does not write to pipe2
 
-        gettimeofday(&start, NULL);
+        clock_gettime(CLOCK_MONOTONIC, &start);
 
         for (int i = 0; i < iterations; i++)
         {
@@ -70,11 +70,11 @@ int main()
             read(pipe2[0], &token, 1);  // Wait to read from Child (Context Switch occurs here)
         }
 
-        gettimeofday(&end, NULL);
+        clock_gettime(CLOCK_MONOTONIC, &end);
         wait(NULL); // Wait for Child to finish
 
         long seconds = end.tv_sec - start.tv_sec;
-        long microseconds = end.tv_usec - start.tv_usec;
+        long microseconds = (end.tv_nsec - start.tv_nsec) / 1000;
         long total_time_in_micros = (seconds * 1000000) + microseconds;
 
         // A total of iterations * 2 context switches occurred (there and back)

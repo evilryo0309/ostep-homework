@@ -1,0 +1,38 @@
+{
+  "finished": "2026-12-23T05:47:55+00:00",
+  "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+  "logical_cpus_visible_to_linux": 8,
+  "virtual_machine": true,
+  "caches": [
+    {
+      "level": "1",
+      "type": "Data",
+      "size": "48K",
+      "ways_of_associativity": "12"
+    },
+    {
+      "level": "1",
+      "type": "Instruction",
+      "size": "64K",
+      "ways_of_associativity": "16"
+    },
+    {
+      "level": "2",
+      "type": "Unified",
+      "size": "2048K",
+      "ways_of_associativity": "16"
+    },
+    {
+      "level": "3",
+      "type": "Unified",
+      "size": "24576K",
+      "ways_of_associativity": "12"
+    }
+  ],
+  "kernel": "6.6.87.1-microsoft-standard-WSL2",
+  "clocksource": "tsc",
+  "transparent_hugepages": "always [madvise] never",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "flags": "-O2 -pthread",
+  "python": "3.12.3"
+}

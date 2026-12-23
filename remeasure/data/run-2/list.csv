@@ -1,0 +1,71 @@
+round,load,lock,threads,ms
+1,43.98,one lock,1,66.997
+1,43.98,one lock,2,216.756
+1,43.98,hand over hand,1,581.331
+1,43.98,hand over hand,2,676.987
+1,40.69,hand over hand,16,4261.853
+1,40.69,one lock,16,2223.447
+1,37.76,hand over hand,4,1138.226
+1,37.76,one lock,8,994.333
+1,37.76,one lock,4,513.293
+1,34.89,hand over hand,8,2491.292
+2,34.89,one lock,8,972.399
+2,34.89,one lock,4,537.354
+2,34.89,one lock,16,2215.258
+2,34.89,hand over hand,4,1178.353
+2,30.68,hand over hand,16,5139.273
+2,30.68,hand over hand,8,2092.95
+2,30.68,hand over hand,2,781.09
+2,30.68,one lock,1,76.97
+2,30.68,hand over hand,1,629.224
+2,30.68,one lock,2,227.757
+3,30.68,one lock,8,938.087
+3,28.54,hand over hand,4,849.8
+3,28.54,hand over hand,16,4239.77
+3,28.54,one lock,1,71.414
+3,26.33,one lock,2,213.916
+3,26.33,one lock,16,1762.715
+3,26.33,one lock,4,440.247
+3,26.33,hand over hand,1,592.627
+3,24.55,hand over hand,8,2233.316
+3,24.55,hand over hand,2,731.608
+4,24.55,hand over hand,1,639.457
+4,24.55,one lock,8,938.841
+4,24.55,one lock,4,440.999
+4,22.9,hand over hand,16,4203.809
+4,22.9,hand over hand,2,687.247
+4,22.9,one lock,16,1739.072
+4,22.9,one lock,1,65.871
+4,21.23,hand over hand,4,823.633
+4,21.23,one lock,2,225.706
+4,21.23,hand over hand,8,2249.965
+5,19.77,hand over hand,16,4964.811
+5,19.77,one lock,16,1826.692
+5,18.34,hand over hand,2,730.744
+5,18.34,hand over hand,8,2277.653
+5,18.34,one lock,4,466.018
+5,18.34,one lock,2,225.934
+5,18.34,one lock,8,886.803
+5,17.2,hand over hand,4,852.079
+5,17.2,one lock,1,73.989
+5,17.2,hand over hand,1,632.539
+6,17.2,hand over hand,4,902.148
+6,17.2,one lock,8,901.95
+6,16.3,hand over hand,16,4601.182
+6,16.3,hand over hand,2,704.656
+6,16.3,one lock,4,469.716
+6,15.23,hand over hand,8,1904.46
+6,15.23,one lock,1,68.36
+6,15.23,hand over hand,1,609.935
+6,15.23,one lock,2,201.519
+6,15.23,one lock,16,1703.714
+7,15.23,hand over hand,8,1854.265
+7,14.09,one lock,16,1803.52
+7,14.09,hand over hand,4,843.184
+7,14.09,one lock,8,866.83
+7,14.09,hand over hand,2,731.719
+7,13.28,hand over hand,16,4231.234
+7,13.28,one lock,1,70.538
+7,13.28,hand over hand,1,581.866
+7,13.28,one lock,4,418.382
+7,13.28,one lock,2,207.549

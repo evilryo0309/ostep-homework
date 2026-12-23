@@ -1,4 +1,6 @@
 /.venv
+/remeasure/.venv
+__pycache__/
 
 # Built from the C files beside them
 /threads-bugs/vector-global-order

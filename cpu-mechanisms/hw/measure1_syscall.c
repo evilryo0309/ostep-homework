@@ -1,15 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include <sys/time.h>
+#include <time.h>
 
 int main()
 {
-    struct timeval start, end;
+    struct timespec start, end;
     long iterations = 1000000; // Execute one million times
 
     // 1. Record start time
-    gettimeofday(&start, NULL);
+    clock_gettime(CLOCK_MONOTONIC, &start);
 
     // 2. Loop to perform system calls
     for (long i = 0; i < iterations; i++)
@@ -20,11 +20,11 @@ int main()
     }
 
     // 3. Record end time
-    gettimeofday(&end, NULL);
+    clock_gettime(CLOCK_MONOTONIC, &end);
 
     // 4. Calculate total elapsed time (microseconds)
     long seconds = end.tv_sec - start.tv_sec;
-    long microseconds = end.tv_usec - start.tv_usec;
+    long microseconds = (end.tv_nsec - start.tv_nsec) / 1000;
     long total_time_in_micros = (seconds * 1000000) + microseconds;
 
     // 5. Calculate and print average time per call

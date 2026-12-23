@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
-#include <sys/time.h>
+#include <time.h>
 
 #define NUM_BUCKETS 1024 // Number of buckets in the Hash Table
 
@@ -94,9 +94,9 @@ int main(int argc, char *argv[])
     Hash_Init(&my_hash);
 
     pthread_t threads[num_threads];
-    struct timeval start, end;
+    struct timespec start, end;
 
-    gettimeofday(&start, NULL);
+    clock_gettime(CLOCK_MONOTONIC, &start);
 
     for (int i = 0; i < num_threads; i++)
     {
@@ -108,8 +108,8 @@ int main(int argc, char *argv[])
         pthread_join(threads[i], NULL);
     }
 
-    gettimeofday(&end, NULL);
-    double elapsed_ms = (end.tv_sec - start.tv_sec) * 1000.0 + (end.tv_usec - start.tv_usec) / 1000.0;
+    clock_gettime(CLOCK_MONOTONIC, &end);
+    double elapsed_ms = (end.tv_sec - start.tv_sec) * 1000.0 + (end.tv_nsec - start.tv_nsec) / 1e6;
 
     printf("Threads: %d\n", num_threads);
     printf("Mode: %s\n", use_bucket_locks ? "Bucket Locks (Q6)" : "Single Global Lock (Q5)");

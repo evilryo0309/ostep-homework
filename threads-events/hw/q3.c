@@ -7,7 +7,9 @@
 #include <sys/select.h>
 #include <time.h>
 
+#ifndef PORT
 #define PORT 8080
+#endif
 #define BUFFER_SIZE 256
 #define MAX_CLIENTS 30 // Maximum number of concurrent client connections allowed
 

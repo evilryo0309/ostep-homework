@@ -1,5 +1,8 @@
+import gzip
+
 input_file = "trace.txt"
 output_file = "vpn_trace.txt"
+full_output_file = "vpn_trace_full.txt.gz"
 
 vpns = []
 MAX_ACCESSES = 5000
@@ -18,10 +21,11 @@ with open(input_file, "r") as f:
                 except ValueError:
                     continue
 
-        if len(vpns) >= MAX_ACCESSES:
-            break
-
 with open(output_file, "w") as out_f:
-    out_f.write("\n".join(vpns))
+    out_f.write("\n".join(vpns[:MAX_ACCESSES]))
 
-print("successfully parsed VPNs and saved to", output_file)
+# mtime=0 makes the same trace give the same file.
+with open(full_output_file, "wb") as raw, gzip.GzipFile(fileobj=raw, filename="", mode="wb", mtime=0) as out_f:
+    out_f.write("\n".join(vpns).encode())
+
+print("successfully parsed VPNs and saved to", output_file, "and", full_output_file)

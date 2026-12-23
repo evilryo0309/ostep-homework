@@ -52,6 +52,20 @@ Figure 19.5 (page 15) shows the average time per access as the number of pages a
     > Visualization is extremely helpful because it transforms thousands of raw numbers into an instantly recognizable pattern, specifically revealing the underlying hardware architecture of the machine.
     >
     > Our human brains are excellent at spotting geometric patterns (like lines, slopes, and sudden jumps) but poor at finding meaning in tables of raw figures. As seen in our generated plot with a logarithmic x-axis, the visualization translates the data into distinct 'plateaus' (representing cache hits within specific TLB levels) and sharp 'cliffs' or 'jumps' (representing cache misses). By looking at the graph, we can immediately identify the L1 TLB boundary at 8 pages and the L2 TLB boundary at 256 pages, allowing us to 'see' the physical limits and relative speed differences of the TLB hierarchy without performing mental calculations on raw numbers.
+    >
+    > **Correction (December 2026): neither 8 nor 256 pages is a TLB limit**
+    >
+    > What was wrong: the program touches the first bytes of every page, so all the pages share one set of the L1 data cache. The graph showed that set filling up, not the TLB.
+    >
+    > ![Time per access for the original program and for a version that moves the cache line](../../remeasure/graphs/tlb.png)
+    >
+    > * The L1 data cache of this CPU keeps 12 lines in each set. The original program jumps exactly there, from 1.50 to 3.00 ns between 12 and 13 pages in run 1, and from 0.70 to 2.21 ns in run 2.
+    > * `./tlb <pages> <trials> spread` touches the same number of pages, but a different cache line in each one. The jump is gone. 16 pages cost 1.64 ns in run 1 and 0.79 ns in run 2, about the same as 12 pages.
+    > * A TLB limit does show up in [tlb_chase.c](./tlb_chase.c), where each load needs the result of the one before. It compares one line per page with the same number of lines packed 64 to a page. The two cost about the same up to 64 pages. Between 96 and 112 pages the first one jumps, and near 2,048 pages it jumps again. That fits a first TLB level of about 96 entries and a second level of about 2,048.
+    >
+    > ![Time per load with one line per page and with packed lines](../../remeasure/graphs/tlb-limits.png)
+    >
+    > Data for the original program: [run 1](../../remeasure/data/run-1/tlb.csv), [run 2](../../remeasure/data/run-2/tlb.csv). Data for the pointer chase: [run 1](../../remeasure/data/run-1/tlb_chase.csv), [run 2](../../remeasure/data/run-2/tlb_chase.csv). The times are medians. [How it was measured](../../remeasure/README.md#how-it-was-measured), [every median](../../remeasure/results.md).
 
 5. One thing to watch out for is compiler optimization. Compilers do all sorts of clever things, including removing loops which increment values that no other part of the program subsequently uses. How can you ensure the compiler does not remove the main loop above from your TLB size estimator?
 

@@ -8,7 +8,9 @@
 #include <aio.h>
 #include <errno.h>
 
+#ifndef PORT
 #define PORT 8080
+#endif
 #define BUFFER_SIZE 1024
 #define MAX_CLIENTS 30
 
