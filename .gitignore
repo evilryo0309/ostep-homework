@@ -1,1 +1,3 @@
 /.venv
+/remeasure/.venv
+__pycache__/
