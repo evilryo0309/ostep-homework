@@ -1,7 +1,4 @@
-"""Ask the book's simulator how each policy does on 80/20 traces, with more seeds and longer traces.
-
-Test Exclusion: the simulator does the work. The recorded results are tested in test_recorded_data.py.
-"""
+"""Ask the book's simulator how each policy does on 80/20 traces, with more seeds and longer traces."""
 
 import random
 import subprocess

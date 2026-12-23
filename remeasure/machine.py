@@ -1,7 +1,4 @@
-"""Describe the machine a run used.
-
-Test Exclusion: every value comes straight from the operating system.
-"""
+"""Describe the machine a run used."""
 
 import json
 import os

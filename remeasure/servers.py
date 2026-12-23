@@ -1,7 +1,4 @@
-"""Time requests to the two file servers in threads-events/hw.
-
-Test Exclusion: it needs sockets and real transfer times. Each request checks the number of bytes it got.
-"""
+"""Time requests to the two file servers in threads-events/hw. Each request checks the number of bytes it got."""
 
 import socket
 import subprocess

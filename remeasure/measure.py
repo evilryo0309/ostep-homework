@@ -1,9 +1,6 @@
 """Run every measuring program and write each single result to a CSV file.
 
     python3 measure.py <folder> [experiment ...]
-
-Test Exclusion: the parts that start programs need this machine and give a different time on each run.
-The tests cover how the runs are ordered, and what the programs do.
 """
 
 import csv
@@ -56,10 +53,11 @@ def grid(**axes):
 
 
 class Programs:
-    """Builds each program once, and runs it."""
+    """Builds each program once, and runs it. A pinned program stays on `cpu`."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, cpu=2):
         self.folder = Path(folder)
+        self.cpu = cpu
 
     def build(self, source, *flags):
         binary = self.folder / re.sub(r"\W+", "_", " ".join([source, *flags]))
@@ -71,7 +69,7 @@ class Programs:
     def output(self, source, *args, flags=(), pinned=False):
         command = [self.build(source, *flags), *map(str, args)]
         if pinned:
-            command = ["taskset", "-c", "2", *command]
+            command = ["taskset", "-c", str(self.cpu), *command]
         return subprocess.run(command, check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
 
 
@@ -166,13 +164,12 @@ def write(path, rows):
         writer.writerows(rows)
 
 
-def main():
-    folder = Path(sys.argv[1])
-    wanted = sys.argv[2:]
+def main(arguments, catalogue=experiments):
+    folder, wanted = Path(arguments[0]), arguments[1:]
     folder.mkdir(parents=True, exist_ok=True)
     now = lambda: datetime.now(timezone.utc).isoformat(timespec="seconds")
     with tempfile.TemporaryDirectory() as build:
-        chosen = [e for e in experiments(Programs(build)) if not wanted or e.name in wanted]
+        chosen = [e for e in catalogue(Programs(build)) if not wanted or e.name in wanted]
         for experiment in chosen:
             started = now()
             rows = collect(experiment, random.shuffle, lambda: round(os.getloadavg()[0], 2))
@@ -182,4 +179,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

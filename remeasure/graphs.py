@@ -1,6 +1,6 @@
 """Draw every graph again from the raw data in data/, and write the tables in results.md.
 
-Test Exclusion: the drawing is checked by eye. analysis.py and tables.py hold the numbers and have tests.
+Each function in GRAPHS returns the figure of one graph.
 """
 
 import matplotlib
@@ -13,7 +13,6 @@ from tables import RUNS, summary
 
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
-OUT = tables.HERE / "graphs"
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 10, "text.color": INK, "axes.labelcolor": MUTED,
@@ -23,7 +22,7 @@ plt.rcParams.update({
 })
 
 
-def two_runs(name, title, xlabel, ylabel, draw, legend=True):
+def two_runs(title, xlabel, ylabel, draw, legend=True):
     """One panel for each run, on the same scale."""
     figure, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True, layout="constrained")
     figure.suptitle(title, x=0.01, ha="left", fontsize=12, fontweight="bold")
@@ -37,12 +36,7 @@ def two_runs(name, title, xlabel, ylabel, draw, legend=True):
     axes[0].set_ylabel(ylabel)
     if legend:
         axes[0].legend(loc="upper left")
-    save(figure, name)
-
-
-def save(figure, name):
-    figure.savefig(OUT / f"{name}.png", metadata={"Software": None})
-    plt.close(figure)
+    return figure
 
 
 def line(axis, points, label, color):
@@ -77,8 +71,8 @@ def tlb():
         line(axis, lines["same"], "Same offset in every page (the original program)", ORANGE)
         line(axis, lines["spread"], "A different cache line in every page", BLUE)
         powers_of_two(axis, [1, 4, 12, 32, 128, 512, 2048, 8192])
-    two_runs("tlb", "The jump after 12 pages goes away when the pages stop sharing a cache set",
-             "Pages touched", "ns per access", draw)
+    return two_runs("The jump after 12 pages goes away when the pages stop sharing a cache set",
+                    "Pages touched", "ns per access", draw)
 
 
 def tlb_limits():
@@ -89,8 +83,8 @@ def tlb_limits():
         powers_of_two(axis, [16, 32, 96, 256, 1024, 2048, 8192])
         axis.set_yscale("log", base=2)
         axis.set_yticks([1, 2, 4, 8, 16, 32, 64, 128], ["1", "2", "4", "8", "16", "32", "64", "128"])
-    two_runs("tlb-limits", "The real TLB limits: one line per page starts to cost more past 96 pages, and much more near 2,048",
-             "Cache lines visited", "ns per load, log scale", draw)
+    return two_runs("The real TLB limits: one line per page starts to cost more past 96 pages, and much more near 2,048",
+                    "Cache lines visited", "ns per load, log scale", draw)
 
 
 def counter_threads():
@@ -100,8 +94,8 @@ def counter_threads():
         line(axis, lines["padded"], "Padded, counters 128 bytes apart", BLUE)
         reference(axis, lines["packed"][1].median, "One thread, original layout")
         powers_of_two(axis, [1, 2, 4, 8, 16])
-    two_runs("counter-threads", "Threshold 1024: most of the slowdown goes away when each local counter has its own cache line",
-             "Threads, 1,000,000 increments each", "ms", draw)
+    return two_runs("Threshold 1024: most of the slowdown goes away when each local counter has its own cache line",
+                    "Threads, 1,000,000 increments each", "ms", draw)
 
 
 def counter_threshold():
@@ -110,8 +104,7 @@ def counter_threshold():
         line(axis, lines["packed"], "Original layout, counters 8 bytes apart", ORANGE)
         line(axis, lines["padded"], "Padded, counters 128 bytes apart", BLUE)
         powers_of_two(axis, [1, 4, 16, 64, 256, 1024])
-    two_runs("counter-threshold", "8 threads: the original counter stops improving long before the padded one",
-             "Threshold", "ms", draw)
+    return two_runs("8 threads: the original counter stops improving long before the padded one", "Threshold", "ms", draw)
 
 
 def mutex_counter():
@@ -120,24 +113,26 @@ def mutex_counter():
         per_increment = {int(t): type(c)(*(v / int(t) for v in c[:3]), c.count) for (t,), c in cells.items()}
         line(axis, per_increment, "One lock, one counter", BLUE)
         powers_of_two(axis, [1, 2, 4, 8, 16, 32, 100])
-    two_runs("mutex-counter", "One increment of the mutex counter costs no more with 100 threads than with 8, on 8 CPUs",
-             "Threads", "ns per increment", draw, legend=False)
+    return two_runs("One increment of the mutex counter costs no more with 100 threads than with 8, on 8 CPUs",
+                    "Threads", "ns per increment", draw, legend=False)
 
 
-def list_and_hash():
-    def draw_list(axis, run):
+def linked_list():
+    def draw(axis, run):
         lines = series(run, "list", "lock", "threads", "ms")
         line(axis, lines["hand over hand"], "Hand over hand", ORANGE)
         line(axis, lines["one lock"], "One lock", BLUE)
         powers_of_two(axis, [1, 2, 4, 8, 16])
-    two_runs("list", "Linked list: 10,000 lookups in each thread", "Threads", "ms", draw_list)
+    return two_runs("Linked list: 10,000 lookups in each thread", "Threads", "ms", draw)
 
-    def draw_hash(axis, run):
+
+def hash_table():
+    def draw(axis, run):
         lines = series(run, "hash_table", "lock", "threads", "ms")
         line(axis, lines["one lock"], "One lock", ORANGE)
         line(axis, lines["lock per bucket"], "One lock per bucket", BLUE)
         powers_of_two(axis, [1, 2, 4, 8, 16])
-    two_runs("hash-table", "Hash table: 100,000 inserts in each thread", "Threads", "ms", draw_hash)
+    return two_runs("Hash table: 100,000 inserts in each thread", "Threads", "ms", draw)
 
 
 def checksum():
@@ -157,7 +152,7 @@ def checksum():
         draw(axis, run)
         axis.tick_params(length=0)
     axes[0].set_ylabel("ms")
-    save(figure, "checksum")
+    return figure
 
 
 def ls_trace():
@@ -174,7 +169,7 @@ def ls_trace():
     axis.set_ylim(40, 101)
     axis.tick_params(length=0)
     axis.legend(loc="lower right")
-    save(figure, "ls-trace")
+    return figure
 
 
 def locality():
@@ -191,16 +186,34 @@ def locality():
         axis.tick_params(length=0)
     axes[0].set_ylabel("Hit rate, %")
     axes[0].legend(loc="upper left")
-    save(figure, "locality")
+    return figure
 
 
-def main():
-    OUT.mkdir(exist_ok=True)
-    for draw in (tlb, tlb_limits, counter_threads, counter_threshold, mutex_counter, list_and_hash, checksum, ls_trace, locality):
-        draw()
-    (tables.HERE / "results.md").write_text(tables.results(), encoding="utf-8")
-    print(f"drew {len(list(OUT.glob('*.png')))} graphs in {OUT} and wrote results.md")
+GRAPHS = {
+    "tlb": tlb,
+    "tlb-limits": tlb_limits,
+    "counter-threads": counter_threads,
+    "counter-threshold": counter_threshold,
+    "mutex-counter": mutex_counter,
+    "list": linked_list,
+    "hash-table": hash_table,
+    "checksum": checksum,
+    "ls-trace": ls_trace,
+    "locality": locality,
+}
+
+
+def main(folder):
+    """Write graphs/*.png and results.md in `folder`."""
+    out = folder / "graphs"
+    out.mkdir(exist_ok=True)
+    for name, draw in GRAPHS.items():
+        figure = draw()
+        figure.savefig(out / f"{name}.png", metadata={"Software": None})
+        plt.close(figure)
+    (folder / "results.md").write_text(tables.results(), encoding="utf-8")
+    print(f"drew {len(GRAPHS)} graphs in {out} and wrote results.md")
 
 
 if __name__ == "__main__":
-    main()
+    main(tables.HERE)
