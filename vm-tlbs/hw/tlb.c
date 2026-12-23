@@ -1,15 +1,41 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/time.h> // For gettimeofday() to measure time
+#include <string.h>
+#include <time.h>
 
 #define PAGE_SIZE 4096
+#define LINE_SIZE 64
+#define LINES_PER_PAGE (PAGE_SIZE / LINE_SIZE)
+
+// Update one integer per page, always at the same offset inside the page.
+// Every page then needs the same set of the L1 data cache.
+static void touch_same(volatile int *a, int num_pages)
+{
+    int jump = PAGE_SIZE / sizeof(int);
+    for (int i = 0; i < num_pages * jump; i += jump)
+        a[i] += 1;
+}
+
+// Update one integer per page, one cache line further on in each page.
+// The TLB sees the same pages as above, but the L1 data cache spreads the lines over all its sets.
+static void touch_spread(volatile int *a, int num_pages)
+{
+    int jump = PAGE_SIZE / sizeof(int);
+    for (int page = 0; page < num_pages; page++)
+    {
+        int line = (page + page / LINES_PER_PAGE) % LINES_PER_PAGE;
+        a[page * jump + line * (int)(LINE_SIZE / sizeof(int))] += 1;
+    }
+}
 
 int main(int argc, char *argv[])
 {
-    // 1. The program expects two command-line arguments: the size of the TLB (in number of pages) and the number of tests to perform.
-    if (argc != 3)
+    // 1. The program expects the number of pages to touch, the number of tests to perform, and optionally the layout: "same" (default) or "spread".
+    const char *layout = argc == 4 ? argv[3] : "same";
+    int spread = strcmp(layout, "spread") == 0;
+    if (argc < 3 || argc > 4 || (!spread && strcmp(layout, "same") != 0))
     {
-        fprintf(stderr, "Usage: %s <tlb_size> <num of tests>\n", argv[0]);
+        fprintf(stderr, "Usage: %s <pages> <num of tests> [same|spread]\n", argv[0]);
         return 1;
     }
 
@@ -24,34 +50,23 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    int jump = PAGE_SIZE / sizeof(int);
-
     // 3. Warm up the TLB by accessing each page in the array before starting the timer. This ensures that the pages are loaded into memory and the TLB is populated with the relevant entries.
-    for (int j = 0; j < num_pages * jump; j += jump)
-    {
-        // Access each page in the array
-        large_ary[j] += 1; // Write to the page to ensure it is loaded into memory
-    }
+    void (*touch)(volatile int *, int) = spread ? touch_spread : touch_same;
+    touch(large_ary, num_pages);
 
     // 4. Ready for stopwatching the TLB behavior. The program should access a large array (e.g., 10 times the size of the TLB) and measure the time taken to access each page in the array.
-    struct timeval start, end;
-    gettimeofday(&start, NULL); // Start the timer
+    struct timespec start, end;
+    clock_gettime(CLOCK_MONOTONIC, &start); // Start the timer
 
     for (int i = 0; i < num_tests; i++)
-    {
-        for (int j = 0; j < num_pages * jump; j += jump)
-        {
-            // Access each page in the array
-            large_ary[j] += 1; // Write to the page to ensure it is loaded into memory
-        }
-    }
+        touch(large_ary, num_pages);
 
-    gettimeofday(&end, NULL); // Stop the timer
+    clock_gettime(CLOCK_MONOTONIC, &end); // Stop the timer
 
     // 5. Calculate the elapsed time
     long seconds = end.tv_sec - start.tv_sec;
-    long microseconds = end.tv_usec - start.tv_usec;
-    double total_seconds = seconds + microseconds * 1e-6;
+    long nanoseconds = end.tv_nsec - start.tv_nsec;
+    double total_seconds = seconds + nanoseconds * 1e-9;
 
     // 6. Calculate the total number of accesses
     long long total_accesses = (long long)num_tests * num_pages;

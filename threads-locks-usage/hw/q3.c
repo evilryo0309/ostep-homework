@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
-#include <sys/time.h>
+#include <time.h>
 
 #define MAX_THREADS 64 // Default maximum number of threads supported
 
@@ -105,8 +105,8 @@ int main(int argc, char *argv[])
     pthread_t threads[num_threads];
     thread_arg_t args[num_threads];
 
-    struct timeval start, end;
-    gettimeofday(&start, NULL);
+    struct timespec start, end;
+    clock_gettime(CLOCK_MONOTONIC, &start);
 
     // Create threads
     for (int i = 0; i < num_threads; i++)
@@ -121,8 +121,8 @@ int main(int argc, char *argv[])
         pthread_join(threads[i], NULL);
     }
 
-    gettimeofday(&end, NULL);
-    double elapsed_ms = (end.tv_sec - start.tv_sec) * 1000.0 + (end.tv_usec - start.tv_usec) / 1000.0;
+    clock_gettime(CLOCK_MONOTONIC, &end);
+    double elapsed_ms = (end.tv_sec - start.tv_sec) * 1000.0 + (end.tv_nsec - start.tv_nsec) / 1e6;
 
     // Calculate final exact sum (after experiment ends, add residual local values to verify correctness)
     long long final_exact_value = my_counter.global;

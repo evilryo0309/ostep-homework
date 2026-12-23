@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
-#include <sys/time.h> // Here we use gettimeofday for macroscopic time measurement
+#include <time.h>
 
 // 1. Define concurrent counter structure
 typedef struct
@@ -53,9 +53,9 @@ int main(int argc, char *argv[])
     // TODO 1: Call init to initialize counter my_counter
     init(&my_counter);
 
-    // TODO 2: Insert your start timer here (gettimeofday)
-    struct timeval start, end;
-    gettimeofday(&start, NULL);
+    // TODO 2: Insert your start timer here
+    struct timespec start, end;
+    clock_gettime(CLOCK_MONOTONIC, &start);
 
     // TODO 3: Create num_threads threads
     pthread_t threads[num_threads];
@@ -71,8 +71,8 @@ int main(int argc, char *argv[])
     }
 
     // TODO 5: Insert your end timer and calculate elapsed time
-    gettimeofday(&end, NULL);
-    double elapsed_ms = (end.tv_sec - start.tv_sec) * 1000.0 + (end.tv_usec - start.tv_usec) / 1000.0;
+    clock_gettime(CLOCK_MONOTONIC, &end);
+    double elapsed_ms = (end.tv_sec - start.tv_sec) * 1000.0 + (end.tv_nsec - start.tv_nsec) / 1e6;
 
     // Print results to verify correctness and performance
     printf("Threads: %d\n", num_threads);
