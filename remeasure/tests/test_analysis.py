@@ -1,6 +1,5 @@
 """The code that reads the raw data gives answers worked out by hand."""
 
-import csv
 import subprocess
 import sys
 import tempfile
