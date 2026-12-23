@@ -84,6 +84,42 @@ class TouchedMemory(ProgramTest):
         result = self.run_program("vm-tlbs/hw/tlb.c", 4, 10, "diagonal", check=False)
         self.assertNotEqual(result.returncode, 0)
 
+    def test_chase_visits_one_line_in_each_page_or_packs_the_same_lines_together(self):
+        spread = self.touched("vm-tlbs/hw/tlb_chase.c", 64, 10, "spread")
+        dense = self.touched("vm-tlbs/hw/tlb_chase.c", 64, 10, "dense")
+        self.assertEqual(len(set(spread)), 64)
+        self.assertEqual(len(set(dense)), 64)
+        self.assertEqual(len({page for page, _ in spread}), 64)
+        self.assertEqual(len({page for page, _ in dense}), 1)
+
+
+class ApproximateCounter(ProgramTest):
+    def count(self, *flags):
+        output = self.run_program(f"{LOCKS}/q3.c", 4, 1024, flags=flags).stdout
+        self.assertIn("Final Exact Value: 4000000 (Expected: 4000000)", output)
+        return int(re.search(r"Bytes Between Local Counters: (\d+)", output)[1])
+
+    def test_original_layout_puts_eight_counters_in_one_cache_line(self):
+        self.assertEqual(self.count(), 8)
+
+    def test_padded_layout_keeps_every_count_and_separates_the_counters(self):
+        self.assertEqual(self.count("-DPADDED"), 128)
+
+
+class Baselines(ProgramTest):
+    def test_bench_read_reads_the_whole_file_without_a_checksum(self):
+        payload = self.out / "read.bin"
+        payload.write_bytes(b"x" * 10000)
+        output = self.run_program("file-integrity/hw/bench-read.c", payload).stdout
+        self.assertIn("Size: 10000 bytes", output)
+        self.assertNotIn("Checksum", output)
+
+    def test_timer_program_reports_cost_and_step_for_each_timer(self):
+        output = self.run_program(f"{LOCKS}/q1-3.c").stdout
+        rows = [line.split(", ") for line in output.splitlines()[1:]]
+        self.assertEqual([row[0] for row in rows], ["gettimeofday", "clock_gettime", "rdtsc", "read_syscall"])
+        self.assertTrue(all(float(row[1]) > 0 for row in rows))
+
 
 if __name__ == "__main__":
     unittest.main()
