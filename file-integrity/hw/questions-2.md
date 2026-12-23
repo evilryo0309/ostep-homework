@@ -99,7 +99,7 @@ implement various checksums.
 
     ![Time to read a 100 MiB file, and to read it and compute each checksum](../../remeasure/graphs/checksum.png)
 
-    | 100 MiB file | run 1 | run 2 |
+    | 100 MiB file, median | run 1 | run 2 |
     | --- | --- | --- |
     | read only, [bench-read.c](./bench-read.c) | 17 ms | 13 ms |
     | XOR | 49 ms | 39 ms |
@@ -108,7 +108,7 @@ implement various checksums.
 
     Without the reading, Fletcher takes 9 to 10 times as long as XOR, not 6 to 8 times. The choice between them stays the same. The compiled Fletcher loop has no division, because `gcc -O2` turns `% 255` into a multiplication and a shift.
 
-    Data: [run 1](../../remeasure/data/run-1/checksum.csv), [run 2](../../remeasure/data/run-2/checksum.csv).
+    Data: [run 1](../../remeasure/data/run-1/checksum.csv), [run 2](../../remeasure/data/run-2/checksum.csv). [How it was measured](../../remeasure/README.md#how-it-was-measured), [every median](../../remeasure/results.md).
 
 4. Read about the 16-bit CRC and then implement it. Test it on a number of different inputs to ensure that it works. How is its performance as compared to the simple XOR and Fletcher? How about its checking ability?
 

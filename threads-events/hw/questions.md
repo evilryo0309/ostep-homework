@@ -35,7 +35,7 @@ In this (short) homework, you’ll gain some experience with eventbased code and
     >
     > What was wrong: I only timed the case that the asynchronous server wins.
     >
-    > | request | blocking, run 1 | blocking, run 2 | asynchronous, run 1 | asynchronous, run 2 |
+    > | request, median time | blocking, run 1 | blocking, run 2 | asynchronous, run 1 | asynchronous, run 2 |
     > | --- | --- | --- | --- | --- |
     > | 10 bytes, during a 1 GiB transfer | 1,662 ms | 1,236 ms | 10.5 ms | 10.3 ms |
     > | 10 bytes, alone | 0.22 ms | 0.12 ms | 10.6 ms | 10.4 ms |
@@ -43,7 +43,7 @@ In this (short) homework, you’ll gain some experience with eventbased code and
     >
     > The loop waits up to 10 ms in `select()` before it looks at the finished reads, and it reads 1 KiB at a time. So 1 MiB needs 1,024 waits of 10 ms. The benefit is real, but this program pays for it on every request. The delay comes from my polling loop, not from asynchronous I/O itself.
     >
-    > Data: [run 1](../../remeasure/data/run-1/servers.csv), [run 2](../../remeasure/data/run-2/servers.csv).
+    > Data: [run 1](../../remeasure/data/run-1/servers.csv), [run 2](../../remeasure/data/run-2/servers.csv). [How it was measured](../../remeasure/README.md#how-it-was-measured), [every median](../../remeasure/results.md).
     >
     > **Implementation Complexity:**
     > The performance benefits come at an extreme cost to code readability and maintainability:

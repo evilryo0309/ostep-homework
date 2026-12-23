@@ -36,6 +36,8 @@ In this homework, you’ll gain some experience with writing concurrent code and
 
     What was wrong: I explained the 0 mu s with a system call that does not happen, and I read the ticks of `rdtsc` as cycles of the core.
 
+    The new times on this page, here and in the questions below, are medians of the repeats in each run. [How it was measured](../../remeasure/README.md#how-it-was-measured), [every median](../../remeasure/results.md).
+
     * Linux answers `gettimeofday()` in user space, through the vDSO. One call takes 24 ns in run 1 and 17 ns in run 2. A `read()` that really enters the kernel takes 125 ns and 88 ns. Two calls in a row give 0 mu s because the result only has whole microseconds.
     * `rdtsc` counts at a fixed rate, 3.072 GHz on this machine according to the kernel log, whatever the speed of the core. The smallest step between two reads was at least 10 ticks in every sample, so it cannot time a single cycle.
     * `gettimeofday()` can also jump, because it follows the wall clock. All the measuring programs now use `clock_gettime(CLOCK_MONOTONIC)`, which cannot go back.

@@ -65,7 +65,7 @@ Figure 19.5 (page 15) shows the average time per access as the number of pages a
     >
     > ![Time per load with one line per page and with packed lines](../../remeasure/graphs/tlb-limits.png)
     >
-    > Data for the original program: [run 1](../../remeasure/data/run-1/tlb.csv), [run 2](../../remeasure/data/run-2/tlb.csv). Data for the pointer chase: [run 1](../../remeasure/data/run-1/tlb_chase.csv), [run 2](../../remeasure/data/run-2/tlb_chase.csv). The [results page](../../remeasure/results.md) has every median.
+    > Data for the original program: [run 1](../../remeasure/data/run-1/tlb.csv), [run 2](../../remeasure/data/run-2/tlb.csv). Data for the pointer chase: [run 1](../../remeasure/data/run-1/tlb_chase.csv), [run 2](../../remeasure/data/run-2/tlb_chase.csv). The times are medians. [How it was measured](../../remeasure/README.md#how-it-was-measured), [every median](../../remeasure/results.md).
 
 5. One thing to watch out for is compiler optimization. Compilers do all sorts of clever things, including removing loops which increment values that no other part of the program subsequently uses. How can you ensure the compiler does not remove the main loop above from your TLB size estimator?
 
