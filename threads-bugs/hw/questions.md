@@ -55,7 +55,7 @@ This homework lets you explore some real code that deadlocks (or avoids deadlock
     ```
 
     **How does `vector-global-order.c` avoid deadlock?**
-    `vector-global-order.c` avoids deadlock by establishing a strict, global order for lock acquisition based on the memory addresses of the vector pointers `[cite: 3]`.
+    `vector-global-order.c` avoids deadlock by establishing a strict, global order for lock acquisition based on the memory addresses of the vector pointers.
 
     Instead of acquiring locks based on the arbitrary order of the provided arguments (`v_dst` and `v_src`), the code compares their pointer values using `if (v_dst < v_src)`. By guaranteeing that the vector with the lower memory address is always locked first, it ensures that all threads will request the locks in the exact same sequence, regardless of how the arguments were passed to the function. This effectively eliminates the "Circular Wait" condition required for a deadlock to occur.
 
@@ -104,10 +104,10 @@ This homework lets you explore some real code that deadlocks (or avoids deadlock
     ```
 
     **How does `vector-try-wait.c` avoid deadlock?**
-    `vector-try-wait.c` avoids deadlock by breaking the "Hold and Wait" condition. Instead of using a blocking lock, it uses `pthread_mutex_trylock()` `[cite: 6]`. If a thread successfully acquires the first lock (`v_dst`) but fails to acquire the second lock (`v_src`), it does not wait. Instead, it immediately releases the first lock and jumps back to the beginning to retry the entire process `[cite: 6]`. Because a thread never holds onto one lock while waiting for another, a deadlock cannot occur.
+    `vector-try-wait.c` avoids deadlock by breaking the "Hold and Wait" condition. Instead of using a blocking lock, it uses `pthread_mutex_trylock()`. If a thread successfully acquires the first lock (`v_dst`) but fails to acquire the second lock (`v_src`), it does not wait. Instead, it immediately releases the first lock and jumps back to the beginning to retry the entire process. Because a thread never holds onto one lock while waiting for another, a deadlock cannot occur.
 
     **What is the potential issue with this approach?**
-    The main problem with this approach is the risk of **Livelock** and poor CPU utilization. If two threads perfectly synchronize their attempts, they might repeatedly acquire their first lock, fail to get the second, release the first lock, and loop again simultaneously `[cite: 6]`. While the threads are not technically blocked (as in a deadlock), they are stuck in an endless cycle of yielding and retrying without making any actual progress, severely wasting CPU cycles in the process.
+    The main problem with this approach is the risk of **Livelock** and poor CPU utilization. If two threads perfectly synchronize their attempts, they might repeatedly acquire their first lock, fail to get the second, release the first lock, and loop again simultaneously. While the threads are not technically blocked (as in a deadlock), they are stuck in an endless cycle of yielding and retrying without making any actual progress, severely wasting CPU cycles in the process.
 
 8. Now let’s look at vector-avoid-hold-and-wait.c. What is the main problem with this approach? How does its performance compare to the other versions, when running both with -p and without it?
 
