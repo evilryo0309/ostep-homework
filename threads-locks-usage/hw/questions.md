@@ -32,6 +32,16 @@ In this homework, you’ll gain some experience with writing concurrent code and
 
     For the subsequent concurrency experiments in this chapter, `gettimeofday()` is sufficient as long as we scale our workloads (e.g., millions of counter increments) so that the execution times fall comfortably into the millisecond range. However, for benchmarking ultra-low-latency primitives or micro-operations, the `rdtsc` cycle counter is the vastly superior choice.
 
+    **Correction (December 2026): `gettimeofday()` is not slow because of a system call, and `rdtsc` does not count CPU cycles**
+
+    What was wrong: I explained the 0 mu s with a system call that does not happen, and I read the ticks of `rdtsc` as cycles of the core.
+
+    * Linux answers `gettimeofday()` in user space, through the vDSO. One call takes 24 ns in run 1 and 17 ns in run 2. A `read()` that really enters the kernel takes 125 ns and 88 ns. Two calls in a row give 0 mu s because the result only has whole microseconds.
+    * `rdtsc` counts at a fixed rate, 3.072 GHz on this machine according to the kernel log, whatever the speed of the core. The smallest step between two reads was at least 10 ticks in every sample, so it cannot time a single cycle.
+    * `gettimeofday()` can also jump, because it follows the wall clock. All the measuring programs now use `clock_gettime(CLOCK_MONOTONIC)`, which cannot go back.
+
+    Program: [q1-3.c](./q1-3.c). Data: [run 1](../../remeasure/data/run-1/timers.csv), [run 2](../../remeasure/data/run-2/timers.csv).
+
 2. Now, build a simple concurrent counter and measure how long it takes to increment the counter many times as the number of threads increases. How many CPUs are available on the system you are
 using? Does this number impact your measurements at all?
 
@@ -61,6 +71,16 @@ using? Does this number impact your measurements at all?
     * When Threads <= CPU Cores: Multiple threads run truly in parallel ondifferent cores. However, because they all need to acquire the same mutex andmodify the same memory address (my_counter.value), the CPU cache lines bounceback and forth between the cores' L1/L2 caches (cache invalidation). Thethreads spend most of their time blocked, waiting to acquire the lock.
 
     * When Threads > CPU Cores (e.g., 100 threads): The system cannot run allthreads simultaneously. The operating system must perform frequent contextswitches, moving threads on and off the CPU. This introduces significantscheduling overhead on top of the already heavy lock contention, causing thetotal execution time to skyrocket.In conclusion, a simple single-lock counterscales extremely poorly on multi-core systems because it serializes theexecution and generates massive cache traffic.
+
+    **Correction (December 2026): more threads than CPUs do not make each increment slower**
+
+    What was wrong: I compared total times, but every new thread also adds 1,000,000 increments. My own numbers above already give 45 ns for each increment with 4 threads and 43 ns with 100.
+
+    ![Time per increment against the number of threads](../../remeasure/graphs/mutex-counter.png)
+
+    The machine now gives Linux 8 CPUs. One increment costs 68 ns with 8 threads and 65 ns with 100 in run 1, and 54 ns and 49 ns in run 2. The big step is from 1 thread to 2, where the lock starts to move between cores. The line for 5 threads above also has a typo. The screenshot says 5,000,000 increments.
+
+    Data: [run 1](../../remeasure/data/run-1/mutex_counter.csv), [run 2](../../remeasure/data/run-2/mutex_counter.csv).
 
 3. Next, build a version of the approximate counter. Once again, measure its performance as the number of threads varies, as well as the threshold. Do the numbers match what you see in the chapter?
 
@@ -93,6 +113,28 @@ using? Does this number impact your measurements at all?
 
     * Accuracy vs. Performance Trade-off: The results clearly show the expected "sloppiness". At S = 128, reading the approximate global value yielded 15,998,976 instead of the exact 16,000,000. This perfectly demonstrates trading a mathematically bounded amount of instantaneous precision (Threads * (S - 1)) for massive parallel performance gains.
 
+    **Correction (December 2026): the time left at a high threshold is false sharing, not the cost of the loop**
+
+    What was wrong: I never ran the baseline. With one thread, the same 1,000,000 increments take 22 ms in run 1 and 14 ms in run 2, far below the time where the counter levels off.
+
+    The local counters sit 8 bytes apart, so eight of them share one 64-byte cache line. The local locks are packed the same way. Each thread uses only its own counter and lock, but every write takes the line away from the other cores. `gcc -DPADDED` puts each counter, with its lock, 128 bytes from the next one and changes nothing else.
+
+    ![Time against the number of threads, original and padded](../../remeasure/graphs/counter-threads.png)
+
+    | 8 threads, threshold 1024 | run 1 | run 2 |
+    | --- | --- | --- |
+    | original layout | 287 ms | 233 ms |
+    | padded layout | 45 ms | 27 ms |
+    | one thread, original layout | 22 ms | 14 ms |
+
+    So the numbers do not "perfectly match" the chapter. There, a high threshold brings the time close to that of one thread. Only the padded version comes near that here.
+
+    ![Time against the threshold, original and padded](../../remeasure/graphs/counter-threshold.png)
+
+    A threshold of 1 is not "exactly like a single global lock" either. Every increment takes a local lock and the global lock, so 8 threads need 921 ms and 916 ms, against 540 ms and 435 ms for the counter of question 2.
+
+    Data: [run 1](../../remeasure/data/run-1/approximate_counter.csv), [run 2](../../remeasure/data/run-2/approximate_counter.csv).
+
 4. Build a version of a linked list that uses hand-over-hand locking [MS04], as cited in the chapter. You should read the paper first to understand how it works, and then implement it. Measure its performance. When does a hand-over-hand list work better than a standard list as shown in the chapter?
 
     > [q4.c](./q4.c)
@@ -121,6 +163,8 @@ using? Does this number impact your measurements at all?
     * The threads must be operating on highly disjoint, localized sections of a massive list, allowing the fine-grained locks to actually enable parallel progress.
 
     For standard memory-bound traversals, a single lock, or fundamentally different concurrency control mechanisms (like Read-Write locks or Lock-free data structures), are strictly superior.
+
+    **Measured again (December 2026): this holds.** Hand-over-hand is slower at every thread count from 1 to 16 in both runs. [Graph](../../remeasure/graphs/list.png), [run 1](../../remeasure/data/run-1/list.csv), [run 2](../../remeasure/data/run-2/list.csv).
 
 5. Pick your favorite data structure, such as a B-tree or other slightly more interesting structure. Implement it, and start with a simple locking strategy such as a single lock. Measure its performance as the number of concurrent threads increases.
 
@@ -158,3 +202,5 @@ using? Does this number impact your measurements at all?
     The fine-grained bucket locking strategy vastly outperforms the straightforward global lock approach. For the 16-thread workload, the execution time plummeted from 215.217 ms (Single Lock) to just 29.760 ms (Bucket Locks)—a roughly 7x speedup.
 
     Because the hash function evenly distributes the randomized keys across 1024 buckets, the probability of two threads simultaneously attempting to access the same bucket (and thus contending for the same lock) is extremely low. This fundamental shift in lock granularity allows multiple threads to execute insertions truly in parallel across the system's available CPU cores.
+
+    **Measured again (December 2026): this holds.** With 16 threads the bucket locks are 8.4 times faster in run 1 and 9.2 times in run 2. [Graph](../../remeasure/graphs/hash-table.png), [run 1](../../remeasure/data/run-1/hash_table.csv), [run 2](../../remeasure/data/run-2/hash_table.csv).

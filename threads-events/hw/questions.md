@@ -30,6 +30,21 @@ In this (short) homework, you’ll gain some experience with eventbased code and
 
     > To demonstrate the benefits, I created a workload with one massive file (1GB) and one tiny file (10 bytes). I initiated a request for the massive file, and while it was transferring, I requested the tiny file from a second client.
     > In the synchronous (blocking `read`) server, the second client was completely blocked and experienced huge latency until the 1GB transfer finished. However, in the AIO event-based server, the tiny file was served instantly, proving that the event loop remains highly responsive and avoids Head-of-line blocking even during heavy I/O tasks.
+    >
+    > **Correction (December 2026): the asynchronous server answers during a big transfer, but not instantly, and it sends files far more slowly**
+    >
+    > What was wrong: I only timed the case that the asynchronous server wins.
+    >
+    > | request | blocking, run 1 | blocking, run 2 | asynchronous, run 1 | asynchronous, run 2 |
+    > | --- | --- | --- | --- | --- |
+    > | 10 bytes, during a 1 GiB transfer | 1,662 ms | 1,236 ms | 10.5 ms | 10.3 ms |
+    > | 10 bytes, alone | 0.22 ms | 0.12 ms | 10.6 ms | 10.4 ms |
+    > | 1 MiB, alone | 2.8 ms | 1.4 ms | 10,590 ms | 10,487 ms |
+    >
+    > The loop waits up to 10 ms in `select()` before it looks at the finished reads, and it reads 1 KiB at a time. So 1 MiB needs 1,024 waits of 10 ms. The benefit is real, but this program pays for it on every request. The delay comes from my polling loop, not from asynchronous I/O itself.
+    >
+    > Data: [run 1](../../remeasure/data/run-1/servers.csv), [run 2](../../remeasure/data/run-2/servers.csv).
+    >
     > **Implementation Complexity:**
     > The performance benefits come at an extreme cost to code readability and maintainability:
     > 1. **Manual Stack Management:** We can no longer rely on the thread's call stack to store local state (like `file_offset` or `fd`). We had to manually pack these into a custom `struct client_context` array.

@@ -73,8 +73,24 @@ different page-replacement policies. See the README for details.
 
       - Compared to RAND, LRU is significantly better. The RAND policy evicts pages blindly, meaning it frequently kicks out hot pages just before they are needed again. Consequently, LRU will have a substantially higher hit rate and fewer page faults than RAND on this trace.
 
+      - **Correction (December 2026): with the 10 pages I used, LRU is hardly better than RAND.** What was wrong: I never compared the numbers. There are 20 hot pages, so 10 pages cannot hold them, and LRU throws out hot pages too. The table has the median hit rate of 10 traces with 5,000 references each.
+
+        | cache size | LRU | RAND | CLOCK, 1 bit | CLOCK, 3 bits |
+        | --- | --- | --- | --- | --- |
+        | 10 pages | 31.2% | 29.9% | 30.4% | 31.2% |
+        | 20 pages | 58.1% | 52.2% | 54.9% | 58.1% |
+        | 40 pages | 83.9% | 74.8% | 79.1% | 83.4% |
+
+        With only 200 references, as in my script, the two are the same at 10 pages (29.8% and 30.0%).
+
+        ![Hit rate of LRU and RAND against the cache size](../../remeasure/graphs/locality.png)
+
+        Data: [run 1](../../remeasure/data/run-1/locality.csv), [run 2](../../remeasure/data/run-2/locality.csv). The traces use fixed seeds, so both runs give the same numbers.
+
     - Performance of the CLOCK Algorithm
       - The CLOCK algorithm performs very similarly to LRU, achieving a hit rate that is almost identical. It serves as an excellent, low-overhead approximation of LRU. By utilizing a 'use bit' to grant recently accessed pages a second chance, CLOCK effectively keeps the hot pages in memory without the heavy computational burden of maintaining a strict timestamp or ordered list."
+
+      - **Correction (December 2026)**: "almost identical" is true with 2 or 3 clock bits, not with 1. With 1 bit and 20 pages, CLOCK is about halfway between RAND and LRU. See the table above.
 
     - Impact of Different Clock Bits
       - When increasing the number of clock bits (using the -b argument), the CLOCK algorithm gains the ability to maintain a finer-grained history of page usage, acting like an aging mechanism.
@@ -114,3 +130,16 @@ different page-replacement policies. See the README for details.
       - I generated a memory reference trace for the ls command using valgrind --tool=lackey --trace-mem=yes ls 2> trace.txt.To convert these virtual memory addresses into Virtual Page Numbers (VPNs), I wrote a Python script. Assuming a standard page size of 4KB ($2^{12}$ bytes), I parsed the hexadecimal addresses from the valgrind output, converted them to integers, and right-shifted the values by 12 bits (address >> 12) to mask off the offset and extract the VPN. I collected the first 5,000 accesses to feed into the simulator.
     - Analyzing the Required Cache Size
       - I ran the generated VPN trace through paging-policy.py using the LRU policy while gradually increasing the cache size (-C).I observed that the hit rate does not increase linearly. Instead, it rises sharply and then plateaus. For this specific ls trace, a relatively small cache size (e.g., around 50 to 100 pages, depending on the exact execution environment) is sufficient to satisfy a large fraction of the requests (achieving a >95% hit rate).This behavior perfectly illustrates the concept of a program's Working Set. Once the cache is large enough to hold the ls command's working set (the core code and data it loops over frequently), any further increase in cache size yields diminishing returns.
+
+      - **Correction (December 2026): 8 pages are enough for 95%, not 50 to 100.** What was wrong: the first 5,000 references touch only 13 different pages, so a cache of 50 pages could never fill. Those references are just the start of the program loader. The commands above also leave out `-p LRU`, and the simulator then uses FIFO.
+
+        | cache size | first 5,000 references | whole trace, 865,103 references |
+        | --- | --- | --- |
+        | 3 pages | 98.8% | 89.8% |
+        | 4 pages | 99.4% | 92.0% |
+        | 8 pages | 99.7% | 95.9% |
+        | 32 pages | 99.7% | 99.6% |
+
+        ![LRU hit rate against the cache size](../../remeasure/graphs/ls-trace.png)
+
+        Data: [first 5,000 references](./vpn_trace.txt), [whole trace](./vpn_trace_full.txt.gz). The whole trace touches 276 different pages.
