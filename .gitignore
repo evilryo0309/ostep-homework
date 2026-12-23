@@ -1,1 +1,12 @@
 /.venv
+
+# Built from the C files beside them
+/threads-bugs/vector-global-order
+/threads-bugs/vector-nolock
+/threads-sema/q6
+/vm-api/hw/vector
+/vm-beyondphys/mem
+/vm-tlbs/hw/tlb
+
+# 13 MB of valgrind output. vm-beyondphys-policy/hw/questions.md has the command.
+/vm-beyondphys-policy/hw/trace.txt
