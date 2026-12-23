@@ -1,0 +1,151 @@
+round,load,lock,threads,ms
+1,5.35,one lock,1,5.432
+1,5.35,one lock,16,265.975
+1,5.35,lock per bucket,4,10.42
+1,5.35,lock per bucket,1,6.605
+1,5.35,lock per bucket,16,29.795
+1,5.35,lock per bucket,2,6.895
+1,5.35,one lock,8,127.226
+1,5.35,one lock,2,18.975
+1,5.35,one lock,4,46.836
+1,5.35,lock per bucket,8,12.152
+2,5.35,lock per bucket,16,27.122
+2,5.35,one lock,8,120.924
+2,5.35,one lock,16,246.884
+2,5.35,lock per bucket,8,11.595
+2,5.35,lock per bucket,2,6.929
+2,5.35,one lock,2,18.282
+2,5.35,one lock,4,44.165
+2,5.35,one lock,1,5.787
+2,5.35,lock per bucket,4,8.086
+2,5.35,lock per bucket,1,4.712
+3,5.35,one lock,2,19.164
+3,5.35,one lock,8,144.463
+3,5.35,lock per bucket,16,33.659
+3,5.35,lock per bucket,2,7.113
+3,5.35,one lock,1,6.355
+3,5.35,lock per bucket,4,8.365
+3,5.35,one lock,4,49.461
+3,5.35,one lock,16,289.904
+3,5.35,lock per bucket,8,21.838
+3,5.35,lock per bucket,1,5.351
+4,5.35,one lock,4,55.923
+4,5.35,one lock,2,20.609
+4,5.35,lock per bucket,16,34.264
+4,5.35,one lock,16,283.319
+4,5.35,one lock,1,5.477
+4,5.35,lock per bucket,4,11.103
+4,5.35,lock per bucket,2,7.457
+4,5.35,one lock,8,144.288
+4,5.35,lock per bucket,8,45.784
+4,5.35,lock per bucket,1,8.496
+5,5.35,one lock,4,54.776
+5,5.35,lock per bucket,8,46.933
+5,5.35,lock per bucket,2,19.799
+5,5.35,lock per bucket,16,56.772
+5,5.35,one lock,16,314.17
+5,5.35,one lock,2,23.391
+5,5.35,one lock,8,155.562
+5,5.35,lock per bucket,4,12.131
+5,5.35,one lock,1,7.506
+5,5.35,lock per bucket,1,5.617
+6,5.35,lock per bucket,16,54.809
+6,6.2,one lock,16,411.796
+6,6.2,one lock,1,7.854
+6,6.2,lock per bucket,8,19.884
+6,6.2,lock per bucket,2,10.853
+6,6.2,one lock,4,60.431
+6,6.2,lock per bucket,4,12.622
+6,6.2,one lock,8,157.172
+6,6.2,one lock,2,20.89
+6,6.2,lock per bucket,1,8.889
+7,6.2,one lock,8,153.957
+7,6.2,one lock,1,6.06
+7,6.2,one lock,16,309.668
+7,6.2,lock per bucket,8,18.839
+7,6.2,one lock,4,54.038
+7,6.2,lock per bucket,4,9.269
+7,6.2,lock per bucket,2,7.795
+7,6.2,lock per bucket,16,33.707
+7,6.2,lock per bucket,1,5.903
+7,6.2,one lock,2,23.496
+8,6.2,lock per bucket,1,5.759
+8,6.2,one lock,8,131.465
+8,6.2,one lock,4,51.477
+8,6.2,lock per bucket,2,7.252
+8,6.2,one lock,1,5.167
+8,6.2,lock per bucket,4,8.4
+8,6.2,one lock,16,272.741
+8,6.2,one lock,2,18.003
+8,6.2,lock per bucket,8,14.751
+8,6.2,lock per bucket,16,37.009
+9,6.2,one lock,8,141.641
+9,6.2,one lock,4,49.966
+9,6.2,one lock,2,21.236
+9,6.2,lock per bucket,2,6.567
+9,6.2,lock per bucket,1,6.206
+9,6.2,lock per bucket,16,31.507
+9,6.2,one lock,16,259.227
+9,6.2,one lock,1,5.403
+9,6.2,lock per bucket,4,8.352
+9,6.2,lock per bucket,8,13.157
+10,6.2,one lock,4,49.817
+10,6.2,one lock,16,256.333
+10,6.2,one lock,2,20.51
+10,6.2,lock per bucket,8,13.851
+10,6.2,lock per bucket,2,6.575
+10,6.2,one lock,8,136.215
+10,6.2,lock per bucket,4,9.31
+10,6.2,lock per bucket,16,32.473
+10,6.2,lock per bucket,1,6.877
+10,6.2,one lock,1,5.568
+11,6.2,lock per bucket,2,11.319
+11,6.2,one lock,2,23.79
+11,6.2,one lock,8,153.713
+11,6.2,lock per bucket,1,5.93
+11,6.2,one lock,4,54.994
+11,6.2,lock per bucket,16,38.652
+11,6.2,one lock,16,302.718
+11,6.2,lock per bucket,8,29.315
+11,6.2,lock per bucket,4,11.23
+11,6.2,one lock,1,7.268
+12,6.2,one lock,16,291.287
+12,6.2,lock per bucket,2,9.315
+12,6.2,lock per bucket,8,12.622
+12,6.2,one lock,1,5.157
+12,6.2,one lock,4,50.108
+12,6.2,lock per bucket,1,5.63
+12,6.2,one lock,2,20.435
+12,6.2,one lock,8,136.223
+12,6.2,lock per bucket,16,33.374
+12,6.2,lock per bucket,4,10.044
+13,6.2,lock per bucket,8,16.972
+13,6.2,lock per bucket,4,10.644
+13,6.2,one lock,4,52.514
+13,6.2,one lock,2,16.831
+13,6.2,one lock,16,277.594
+13,6.2,one lock,8,137.307
+13,6.2,one lock,1,5.625
+13,6.2,lock per bucket,1,5.749
+13,6.2,lock per bucket,16,63.406
+13,6.2,lock per bucket,2,8.042
+14,6.2,one lock,16,289.876
+14,6.2,lock per bucket,1,5.798
+14,6.35,one lock,8,143.018
+14,6.35,lock per bucket,16,31.362
+14,6.35,lock per bucket,8,15.738
+14,6.35,one lock,4,51.009
+14,6.35,lock per bucket,2,6.648
+14,6.35,one lock,1,5.499
+14,6.35,lock per bucket,4,9.014
+14,6.35,one lock,2,19.891
+15,6.35,one lock,4,48.034
+15,6.35,one lock,1,5.556
+15,6.35,lock per bucket,8,15.095
+15,6.35,one lock,16,261.703
+15,6.35,lock per bucket,2,6.831
+15,6.35,one lock,2,18.889
+15,6.35,lock per bucket,1,5.626
+15,6.35,one lock,8,131.887
+15,6.35,lock per bucket,4,9.359
+15,6.35,lock per bucket,16,25.973

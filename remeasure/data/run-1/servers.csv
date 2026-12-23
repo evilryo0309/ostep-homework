@@ -1,0 +1,31 @@
+round,load,server,request,ms
+1,3.56,blocking,small file alone,0.26253999999426014
+1,3.56,asynchronous,small file during a big one,10.970927000016673
+1,3.56,blocking,small file during a big one,2512.609825000027
+1,3.56,blocking,1 MiB alone,4.022731000077329
+1,2.84,asynchronous,1 MiB alone,10632.19944299999
+1,2.84,asynchronous,small file alone,10.63799000007748
+2,2.84,blocking,1 MiB alone,2.824921999945218
+2,2.69,blocking,small file during a big one,2630.1682759999494
+2,2.28,asynchronous,1 MiB alone,10624.265224000055
+2,2.28,blocking,small file alone,0.12492200016822608
+2,2.28,asynchronous,small file during a big one,10.753381999847988
+2,2.28,asynchronous,small file alone,10.683337000045867
+3,1.77,asynchronous,1 MiB alone,10568.835084000057
+3,1.77,blocking,1 MiB alone,1.5939469999466382
+3,1.77,blocking,small file during a big one,1517.9485510000177
+3,1.77,asynchronous,small file during a big one,10.415023000177825
+3,1.77,asynchronous,small file alone,10.498508999944534
+3,1.77,blocking,small file alone,0.23721499997009232
+4,1.79,blocking,small file during a big one,1661.577158
+4,1.79,asynchronous,small file alone,10.425727999972878
+4,1.79,asynchronous,small file during a big one,10.327267000093343
+4,1.79,blocking,small file alone,0.09519500008536852
+4,1.79,blocking,1 MiB alone,1.6337710001153027
+4,1.67,asynchronous,1 MiB alone,10458.93901699992
+5,1.67,blocking,small file during a big one,1334.103794000157
+5,1.67,asynchronous,small file during a big one,10.482375000037791
+5,1.67,blocking,1 MiB alone,45.582289999856584
+5,1.62,asynchronous,small file alone,11.402543000031073
+5,1.37,asynchronous,1 MiB alone,10589.635445999875
+5,1.37,blocking,small file alone,0.22204199990483175

@@ -1,0 +1,19 @@
+round,load,operation,us
+1,10.0,system call,0.085509
+1,10.0,context switch,1.426467
+2,10.0,system call,0.095095
+2,9.36,context switch,1.442406
+3,9.36,system call,0.095037
+3,9.36,context switch,1.371004
+4,9.36,system call,0.08696
+4,8.77,context switch,1.340512
+5,8.77,system call,0.094752
+5,8.15,context switch,1.440712
+6,8.15,system call,0.092322
+6,8.15,context switch,1.338981
+7,7.57,context switch,1.444184
+7,7.57,system call,0.095623
+8,7.57,system call,0.097615
+8,7.57,context switch,1.411967
+9,7.13,context switch,1.353366
+9,7.13,system call,0.089952
